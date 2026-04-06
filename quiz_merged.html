@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار شامل – المسكنات في التخدير</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090f;
+    --card: #0d1321;
+    --card2: #131c30;
+    --card3: #192238;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --text: #e2e8f0;
+    --muted: #536070;
+    --border: rgba(56,189,248,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+  .orb1 { width: 500px; height: 500px; background: rgba(56,189,248,0.055); top: -180px; right: -180px; }
+  .orb2 { width: 420px; height: 420px; background: rgba(167,139,250,0.05); bottom: -120px; left: -120px; }
+  .orb3 { width: 220px; height: 220px; background: rgba(244,114,182,0.035); top: 45%; right: 15%; }
+
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ===== WELCOME ===== */
+  .welcome-wrap {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .welcome-box {
+    max-width: 580px; width: 100%;
+    animation: fadeUp 0.7s ease;
+  }
+
+  .w-header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 48px 40px 36px;
+    text-align: center;
+    margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+
+  .w-header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--pink));
+  }
+
+  .logo-wrap {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(167,139,250,0.15));
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; margin: 0 auto 26px;
+    box-shadow: 0 0 40px rgba(56,189,248,0.1);
+  }
+
+  .w-header h1 {
+    font-size: 30px; font-weight: 900; line-height: 1.3;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .w-header p { color: var(--muted); font-size: 15px; line-height: 1.7; }
+
+  .source-badges {
+    display: flex; gap: 10px; justify-content: center; margin: 20px 0 0;
+    flex-wrap: wrap;
+  }
+
+  .src-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 99px;
+    font-size: 12px; font-weight: 700;
+  }
+  .src1 { background: rgba(56,189,248,0.1); color: var(--accent); border: 1px solid rgba(56,189,248,0.2); }
+  .src2 { background: rgba(167,139,250,0.1); color: var(--accent2); border: 1px solid rgba(167,139,250,0.2); }
+
+  .w-stats {
+    display: flex; gap: 10px; margin-bottom: 14px;
+  }
+
+  .w-stat {
+    flex: 1; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px 10px; text-align: center;
+  }
+
+  .w-stat-val { font-size: 30px; font-weight: 900; color: var(--accent); }
+  .w-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; letter-spacing: 0.5px; }
+
+  .w-topics {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 20px; margin-bottom: 14px;
+  }
+
+  .w-topics-title {
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+
+  .topic-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .topic-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .topic-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .topic-name { font-size: 14px; font-weight: 600; flex: 1; }
+  .topic-count {
+    font-size: 11px; font-weight: 700; padding: 3px 10px;
+    border-radius: 99px; background: rgba(255,255,255,0.05); color: var(--muted);
+  }
+
+  .btn-start {
+    width: 100%; padding: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 18px;
+    color: #07090f; font-family: 'Tajawal', sans-serif;
+    font-size: 18px; font-weight: 900; cursor: pointer;
+    transition: all 0.25s; letter-spacing: 0.5px;
+    box-shadow: 0 8px 32px rgba(56,189,248,0.2);
+  }
+
+  .btn-start:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(56,189,248,0.3); }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* ===== QUIZ ===== */
+  .quiz-wrap { max-width: 760px; margin: 0 auto; padding: 26px 18px 60px; }
+
+  /* Topbar */
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px; animation: fadeDown 0.5s ease;
+  }
+
+  .prog-section { flex: 1; }
+  .prog-meta { display: flex; justify-content: space-between; margin-bottom: 7px; }
+  .prog-meta span { font-size: 12px; font-weight: 700; }
+  .q-counter-lbl { color: var(--accent); }
+  .score-lbl { color: var(--muted); }
+
+  .prog-track { height: 5px; background: rgba(255,255,255,0.04); border-radius: 99px; overflow: hidden; }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .score-badge {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 16px;
+    font-size: 13px; font-weight: 800; color: var(--accent); white-space: nowrap;
+  }
+
+  /* Source tag */
+  .source-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 6px;
+  }
+  .st-lab { background: rgba(56,189,248,0.1); color: var(--accent); border: 1px solid rgba(56,189,248,0.2); }
+  .st-lec { background: rgba(167,139,250,0.1); color: var(--accent2); border: 1px solid rgba(167,139,250,0.2); }
+  .st-deduced { background: rgba(244,114,182,0.1); color: var(--pink); border: 1px solid rgba(244,114,182,0.2); }
+
+  /* Cat label */
+  .cat-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 14px;
+  }
+  .cl-para  { background:rgba(56,189,248,0.09); color:var(--accent); border:1px solid rgba(56,189,248,0.18); }
+  .cl-nsaid { background:rgba(251,191,36,0.09); color:var(--yellow); border:1px solid rgba(251,191,36,0.18); }
+  .cl-cox2  { background:rgba(167,139,250,0.09); color:var(--accent2); border:1px solid rgba(167,139,250,0.18); }
+  .cl-comp  { background:rgba(52,211,153,0.09); color:var(--green); border:1px solid rgba(52,211,153,0.18); }
+  .cl-clin  { background:rgba(251,146,60,0.09); color:var(--orange); border:1px solid rgba(251,146,60,0.18); }
+  .cl-vital { background:rgba(244,114,182,0.09); color:var(--pink); border:1px solid rgba(244,114,182,0.18); }
+
+  /* Q card */
+  .q-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 22px; padding: 28px 24px 22px;
+    margin-bottom: 14px; animation: fadeUp 0.38s ease;
+    position: relative; overflow: hidden;
+  }
+
+  .q-card::after {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle at top right, rgba(56,189,248,0.05), transparent 70%);
+    pointer-events: none;
+  }
+
+  .q-num { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+  .q-text { font-size: 17px; font-weight: 600; line-height: 1.65; color: #f1f5f9; }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+  .opt {
+    background: var(--card2); border: 1.5px solid rgba(255,255,255,0.055);
+    border-radius: 14px; padding: 14px 17px;
+    display: flex; align-items: center; gap: 13px;
+    cursor: pointer; font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 500; color: var(--text);
+    transition: all 0.17s; text-align: right;
+  }
+
+  .opt:hover:not(:disabled) {
+    border-color: rgba(56,189,248,0.35);
+    background: rgba(56,189,248,0.05);
+    transform: translateX(-3px);
+  }
+
+  .opt:disabled { cursor: default; }
+
+  .opt-letter {
+    min-width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(255,255,255,0.035);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: var(--muted);
+    transition: all 0.18s; flex-shrink: 0; order: 99;
+  }
+
+  .opt-txt { flex: 1; line-height: 1.5; }
+
+  .opt.correct { border-color: var(--green); background: rgba(52,211,153,0.07); animation: pulseG 0.4s ease; }
+  .opt.correct .opt-letter { background: var(--green); color: #07090f; }
+  .opt.wrong   { border-color: var(--red); background: rgba(248,113,113,0.07); animation: shakeX 0.38s ease; }
+  .opt.wrong   .opt-letter { background: var(--red); color: #07090f; }
+  .opt.reveal  { border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.04); }
+  .opt.reveal  .opt-letter { background: rgba(52,211,153,0.18); color: var(--green); }
+
+  /* Explanation */
+  .exp-box {
+    background: linear-gradient(135deg, rgba(167,139,250,0.07), rgba(56,189,248,0.04));
+    border: 1px solid rgba(167,139,250,0.16); border-radius: 16px;
+    padding: 18px 20px; margin-bottom: 18px;
+    display: none; animation: fadeUp 0.3s ease;
+  }
+  .exp-box.show { display: block; }
+
+  .exp-hdr {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .exp-icon { font-size: 16px; }
+  .exp-title { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent2); }
+
+  .exp-text { font-size: 14px; line-height: 1.8; color: #c4b5fd; }
+
+  .deduced-note {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: rgba(244,114,182,0.07); border: 1px solid rgba(244,114,182,0.15);
+    border-radius: 10px; padding: 10px 14px; margin-top: 12px;
+    font-size: 13px; color: #f9a8d4; line-height: 1.6;
+  }
+
+  .key-note {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 10px; padding: 10px 14px; margin-top: 10px;
+    font-size: 13px; color: #fde68a; line-height: 1.6;
+  }
+
+  /* Next btn */
+  .btn-next {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 14px;
+    color: #07090f; font-family: 'Tajawal', sans-serif;
+    font-size: 15px; font-weight: 900; cursor: pointer;
+    transition: all 0.2s; display: none;
+  }
+  .btn-next.show { display: block; animation: fadeUp 0.3s ease; }
+  .btn-next:hover { box-shadow: 0 8px 24px rgba(56,189,248,0.2); }
+
+  /* ===== RESULT ===== */
+  .result-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 36px 18px;
+  }
+
+  .result-box { max-width: 580px; width: 100%; animation: fadeUp 0.5s ease; }
+
+  .result-main {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 28px; padding: 50px 36px;
+    text-align: center; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+
+  .result-main::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--pink));
+  }
+
+  .result-main::after {
+    content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(56,189,248,0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  .r-emoji { font-size: 76px; display: block; margin-bottom: 22px; animation: bounceIn 0.6s ease; }
+  .r-score { font-size: 86px; font-weight: 900; line-height: 1; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .r-of    { font-size: 18px; color: var(--muted); margin-bottom: 20px; font-weight: 500; }
+
+  .r-grade {
+    display: inline-block; padding: 8px 26px; border-radius: 99px;
+    font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .r-msg { font-size: 20px; font-weight: 800; color: #f1f5f9; margin-bottom: 6px; }
+  .r-sub { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  .r-stats { display: flex; gap: 10px; margin-top: 28px; }
+  .r-stat  { flex: 1; background: var(--card2); border-radius: 14px; padding: 18px 8px; text-align: center; }
+  .r-val   { font-size: 34px; font-weight: 900; margin-bottom: 4px; }
+  .r-lbl   { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
+  .rv-g { color: var(--green); } .rv-r { color: var(--red); } .rv-p { color: var(--accent2); }
+
+  /* Breakdown */
+  .breakdown {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px 22px; margin-bottom: 14px;
+  }
+  .bd-title { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 18px; }
+  .bd-row   { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+  .bd-row:last-child { margin-bottom: 0; }
+  .bd-name  { font-size: 13px; font-weight: 600; min-width: 110px; }
+  .bd-track { flex: 1; height: 6px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden; }
+  .bd-fill  { height: 100%; border-radius: 99px; transition: width 1.1s ease 0.3s; width: 0; }
+  .bd-num   { font-size: 12px; color: var(--muted); font-weight: 700; min-width: 32px; text-align: left; }
+
+  /* Source breakdown */
+  .src-breakdown {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 20px 22px; margin-bottom: 14px;
+    display: flex; gap: 10px;
+  }
+  .src-stat { flex: 1; text-align: center; padding: 14px; background: var(--card2); border-radius: 14px; }
+  .src-val  { font-size: 26px; font-weight: 900; margin-bottom: 4px; }
+  .src-lbl  { font-size: 11px; color: var(--muted); font-weight: 600; line-height: 1.4; }
+
+  .btn-restart {
+    width: 100%; padding: 17px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 16px;
+    color: #07090f; font-family: 'Tajawal', sans-serif;
+    font-size: 16px; font-weight: 900; cursor: pointer;
+    transition: all 0.22s; margin-bottom: 10px;
+    box-shadow: 0 8px 28px rgba(56,189,248,0.18);
+  }
+  .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(56,189,248,0.28); }
+
+  .btn-home {
+    width: 100%; padding: 14px;
+    background: transparent; border: 1.5px solid var(--border);
+    border-radius: 14px; color: var(--muted);
+    font-family: 'Tajawal', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-home:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Anim */
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulseG   { 0%{box-shadow:0 0 0 0 rgba(52,211,153,.5);} 100%{box-shadow:0 0 0 14px rgba(52,211,153,0);} }
+  @keyframes shakeX   { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-7px);} 75%{transform:translateX(7px);} }
+  @keyframes bounceIn { 0%{transform:scale(.5);opacity:0;} 70%{transform:scale(1.1);} 100%{transform:scale(1);opacity:1;} }
+
+  @media(max-width:480px){
+    .welcome-box,.result-box { padding: 0; }
+    .w-header { padding: 32px 20px 28px; }
+    .q-card { padding: 20px 16px 16px; }
+    .q-text { font-size: 15px; }
+    .r-score { font-size: 64px; }
+    .bd-name { min-width: 80px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+
+<!-- WELCOME -->
+<div class="screen active" id="sWelcome">
+<div class="welcome-wrap"><div class="welcome-box">
+
+  <div class="w-header">
+    <div class="logo-wrap">💊</div>
+    <h1>اختبار شامل — المسكنات في التخدير</h1>
+    <p>يجمع أسئلة من المحاضرتين + استنتاجات مهمة مستخلصة من كل ملف</p>
+    <div class="source-badges">
+      <div class="src-badge src1">📋 Lab 5 — Part 2</div>
+      <div class="src-badge src2">📖 المحاضرة الرابعة</div>
+    </div>
+  </div>
+
+  <div class="w-stats">
+    <div class="w-stat"><div class="w-stat-val">28</div><div class="w-stat-lbl">سؤال</div></div>
+    <div class="w-stat"><div class="w-stat-val">280</div><div class="w-stat-lbl">نقطة</div></div>
+    <div class="w-stat"><div class="w-stat-val">6</div><div class="w-stat-lbl">محاور</div></div>
+  </div>
+
+  <div class="w-topics">
+    <div class="w-topics-title">🗂️ محاور الاختبار</div>
+    <div class="topic-row"><div class="topic-dot" style="background:#38bdf8"></div><div class="topic-name">💊 الباراسيتامول — آلية، جرعة، سمية</div><div class="topic-count">7 أسئلة</div></div>
+    <div class="topic-row"><div class="topic-dot" style="background:#fbbf24"></div><div class="topic-name">🔶 NSAIDs غير انتقائية</div><div class="topic-count">7 أسئلة</div></div>
+    <div class="topic-row"><div class="topic-dot" style="background:#a78bfa"></div><div class="topic-name">🔵 COX-2 انتقائي</div><div class="topic-count">4 أسئلة</div></div>
+    <div class="topic-row"><div class="topic-dot" style="background:#34d399"></div><div class="topic-name">⚖️ مقارنة بين الأدوية</div><div class="topic-count">4 أسئلة</div></div>
+    <div class="topic-row"><div class="topic-dot" style="background:#fb923c"></div><div class="topic-name">🏥 حالات سريرية تطبيقية</div><div class="topic-count">4 أسئلة</div></div>
+    <div class="topic-row"><div class="topic-dot" style="background:#f472b6"></div><div class="topic-name">📊 قيم سريرية مخبرية</div><div class="topic-count">2 أسئلة</div></div>
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">🚀 ابدئي الاختبار</button>
+</div></div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="sQuiz">
+<div class="quiz-wrap">
+
+  <div class="topbar">
+    <div class="prog-section">
+      <div class="prog-meta">
+        <span class="q-counter-lbl" id="qCtr">السؤال 1 من 28</span>
+        <span class="score-lbl" id="sLbl">نقاط: 0</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+    </div>
+    <div class="score-badge" id="sBadge">0/280</div>
+  </div>
+
+  <div class="q-card" id="qCard">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <div class="source-tag" id="srcTag"></div>
+      <div class="cat-label" id="catLbl"></div>
+    </div>
+    <div class="q-num" id="qNum"></div>
+    <div class="q-text" id="qTxt"></div>
+  </div>
+
+  <div class="opts" id="optsGrid"></div>
+
+  <div class="exp-box" id="expBox">
+    <div class="exp-hdr"><span class="exp-icon">💡</span><span class="exp-title">التفسير</span></div>
+    <div class="exp-text" id="expTxt"></div>
+    <div id="dedNote"></div>
+    <div id="keyNote"></div>
+  </div>
+
+  <button class="btn-next" id="btnNext" onclick="nextQ()"></button>
+</div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="sResult">
+<div class="result-wrap"><div class="result-box">
+
+  <div class="result-main">
+    <span class="r-emoji" id="rEmoji"></span>
+    <div class="r-score" id="rScore"></div>
+    <div class="r-of">من أصل 280 نقطة</div>
+    <div class="r-grade" id="rGrade"></div>
+    <div class="r-msg" id="rMsg"></div>
+    <div class="r-sub" id="rSub"></div>
+    <div class="r-stats">
+      <div class="r-stat"><div class="r-val rv-g" id="rC">0</div><div class="r-lbl">✓ صحيح</div></div>
+      <div class="r-stat"><div class="r-val rv-r" id="rW">0</div><div class="r-lbl">✗ خطأ</div></div>
+      <div class="r-stat"><div class="r-val rv-p" id="rP">0%</div><div class="r-lbl">النسبة</div></div>
+    </div>
+  </div>
+
+  <div class="src-breakdown">
+    <div class="src-stat"><div class="src-val" id="srcLab" style="color:#38bdf8">-</div><div class="src-lbl">📋 Lab 5<br>Part 2</div></div>
+    <div class="src-stat"><div class="src-val" id="srcLec" style="color:#a78bfa">-</div><div class="src-lbl">📖 المحاضرة<br>الرابعة</div></div>
+    <div class="src-stat"><div class="src-val" id="srcDed" style="color:#f472b6">-</div><div class="src-lbl">🔍 استنتاجات<br>مدمجة</div></div>
+  </div>
+
+  <div class="breakdown" id="catBreak"></div>
+
+  <button class="btn-restart" onclick="restart()">🔄 إعادة الاختبار</button>
+  <button class="btn-home" onclick="goHome()">← الرئيسية</button>
+
+</div></div>
+</div>
+
+<script>
+/* ================================================================
+   QUESTIONS — 28 total, tagged by source + category
+   source: 'lab' | 'lec' | 'deduced'
+   cat: para | nsaid | cox2 | comp | clin | vital
+================================================================ */
+const QS = [
+
+/* ─── PARACETAMOL ─── */
+{src:'lec', cat:'para', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'ما هي الاستخدامات العملية للباراسيتامول في مجال التخدير؟',
+ o:['يُستخدم فقط كخافض للحرارة عند الأطفال','ألم خفيف إلى متوسط + خافض حرارة + IV أثناء العملية + تحكم بعد العملية','يُستخدم فقط لتخفيف ألم ما بعد العمليات','علاج الالتهابات المفصلية الحادة'],
+ c:1, exp:'الباراسيتامول متعدد الاستخدامات: يُعالج الألم الخفيف-المتوسط، يخفض الحرارة، يُعطى IV أثناء الجراحة لتقليل الأفيونات، ويُستخدم للتحكم بالألم بعد العملية.',
+ key:'✅ أربع استخدامات رئيسية يجب حفظها'},
+
+{src:'lec', cat:'para', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'ما هي آلية عمل الباراسيتامول في تخفيف الألم والحرارة؟',
+ o:['يثبط COX-1 و COX-2 في الأنسجة المحيطية','يرتبط بمستقبلات الأفيونات في الحبل الشوكي','يثبط إنزيمات COX مركزياً في الدماغ → يقلل البروستاغلاندين → يخفف الألم والحرارة','يمنع إطلاق الهيستامين من الخلايا البدينة'],
+ c:2, exp:'الباراسيتامول يعمل مركزياً في الدماغ. يثبط COX مما يقلل تخليق البروستاغلاندين المسؤول عن الألم والحرارة. تأثيره مركزي وليس محيطياً كما في NSAIDs.',
+ ded:'🧠 مركزي (Brain) ≠ محيطي (Peripheral) — الباراسيتامول مركزي، NSAIDs محيطية+مركزية'},
+
+{src:'lab', cat:'para', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'ما هو وقت بداية مفعول الباراسيتامول الوريدي (IV) في تخفيف الألم؟',
+ o:['30–45 دقيقة','5–10 دقائق','ساعة كاملة','15–20 دقيقة'],
+ c:1, exp:'الباراسيتامول الوريدي يبدأ مفعوله التسكيني خلال 5-10 دقائق فقط من الحقن. هذا يجعله مثالياً للإعطاء قرب نهاية العملية لبدء التسكين فور الاستيقاظ.',
+ key:'⚡ 5-10 دقائق عند IV | لذلك يُعطى قبل 20 دقيقة من نهاية العملية'},
+
+{src:'lab', cat:'para', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'ما هي السمية الرئيسية للباراسيتامول في حالة الجرعة الزائدة؟',
+ o:['فشل كلوي حاد','سمية كبدية (Hepatotoxicity) بسبب تراكم المستقلب السام NAPQI','اكتئاب تنفسي حاد','نزيف معوي حاد'],
+ c:1, exp:'الجرعة الزائدة تُنضب مخزون الغلوتاثيون فيتراكم المستقلب السام NAPQI (N-acetyl-p-benzoquinone imine). هذا المستقلب يتحد مع بروتينات الكبد ويُحدث نخراً كبدياً حاداً.',
+ key:'🚨 NAPQI = القاتل | الغلوتاثيون = الواقي | عند نضوبه → تلف الكبد'},
+
+{src:'lab', cat:'para', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'ما هو الترياق المُستخدم في حالة التسمم بالباراسيتامول وكيف يعمل؟',
+ o:['Naloxone — يُعاكس تأثير الأفيونات','Flumazenil — يُعاكس البنزوديازيبينات','Atropine — يثبط الجهاز السمبتاوي','N-acetylcysteine (NAC) — يُجدد الغلوتاثيون لتحييد NAPQI'],
+ c:3, exp:'NAC (N-acetylcysteine) هو الترياق الوحيد. يعمل عبر تجديد مخزون الغلوتاثيون في الكبد الذي يحيّد NAPQI ويمنع تراكمه. يجب إعطاؤه مبكراً لفعالية أعلى.',
+ key:'💊 NAC = N-acetylcysteine = يُجدد الغلوتاثيون = ترياق التسمم بالباراسيتامول'},
+
+{src:'lec', cat:'para', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'ما هي الجرعة اليومية القصوى للباراسيتامول للبالغ السليم؟',
+ o:['2 غرام/يوم','8 غرام/يوم','4 غرام/يوم (وبعض البروتوكولات 3-4 غرام حسب الأمان)','6 غرام/يوم'],
+ c:2, exp:'الحد الأقصى للبالغ السليم هو 4 غرام في اليوم. بعض البروتوكولات الأكثر حذراً توصي بـ 3-4 غرام. تجاوز هذا الحد خاصة مع أمراض الكبد أو الكحول يزيد خطر التسمم الكبدي.',
+ ded:'⚠️ تنخفض الجرعة القصوى في: أمراض الكبد، إدمان الكحول، سوء التغذية (نضوب الغلوتاثيون)'},
+
+{src:'deduced', cat:'para', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'💊 الباراسيتامول', catCls:'cl-para',
+ q:'لماذا الباراسيتامول آمن لمريض لا يعاني من أمراض الكبد؟ وكيف تتغير المعادلة عند مريض كبدي؟',
+ o:['لأنه لا يُستقلب في الكبد أصلاً','لأن الكبد السليم يمتلك كافياً من الغلوتاثيون لتحييد NAPQI، بينما الكبد المريض يفشل في ذلك فيتراكم NAPQI','لأن الكبد السليم يطرحه مباشرة دون استقلاب','لأنه يحمي الكبد من خلال تثبيط الإنزيمات الكبدية'],
+ c:1, exp:'الكبد السليم يستقلب الباراسيتامول بشكل رئيسي عبر الغلوكورونيد والكبريتات (مسارات آمنة). الجزء الصغير الذي يصنع NAPQI يتم تحييده بسرعة بالغلوتاثيون الوفير. في الكبد المريض: مخزون الغلوتاثيون ناضب وقدرة التحييد ضعيفة → خطر أعلى.',
+ ded:'🔍 هذا يفسر لماذا ذكرت المحاضرة "No liver disease" كشرط أمان — الكبد السليم = غلوتاثيون كافٍ = تحييد NAPQI'},
+
+/* ─── NSAIDs ─── */
+{src:'lec', cat:'nsaid', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'ما هي آلية عمل الإيبوبروفين في تخفيف الألم والالتهاب؟',
+ o:['يثبط COX-2 فقط انتقائياً','يرتبط بمستقبلات الأفيونات','يثبط COX-1 وCOX-2 معاً → يقلل تخليق البروستاغلاندين → يخفف الألم والالتهاب والحرارة','يثبط إفراز السيتوكينات الالتهابية مباشرة'],
+ c:2, exp:'الإيبوبروفين NSAID غير انتقائي يثبط كلا إنزيمي COX-1 وCOX-2. هذا يقلل تخليق البروستاغلاندين في مختلف الأنسجة، مما يخفف الألم والالتهاب والحرارة.',
+ ded:'📍 COX موجود في: الدماغ (ألم/حرارة) + الكلى + الصفائح (تجلط) + المعدة (حماية)'},
+
+{src:'lab', cat:'nsaid', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'لماذا يجب الحذر من NSAIDs قبل العمليات الجراحية؟',
+ o:['لأنها ترفع ضغط الدم بشكل حاد أثناء التخدير','لأنها تثبط وظيفة الصفائح الدموية عبر تقليل Thromboxane A2 → تزيد خطر النزيف','لأنها تتفاعل مع أدوية التخدير وتسبب مضاعفات','لأنها تُبطّئ الاستيقاظ من التخدير العام'],
+ c:1, exp:'NSAIDs تثبط COX-1 في الصفائح الدموية مما يقلل إنتاج Thromboxane A2 الضروري لتجميع الصفائح وتكوين الجلطة الأولية. هذا يزيد من مخاطر النزيف أثناء الجراحة وبعدها.',
+ key:'🩸 NSAIDs + جراحة = خطر نزيف بسبب تثبيط الصفائح'},
+
+{src:'lec', cat:'nsaid', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'كيف تسبب NSAIDs غير الانتقائية قرحة المعدة؟',
+ o:['بزيادة إفراز حمض الهيدروكلوريك مباشرة','بتثبيط COX-1 → نقص البروستاغلاندين → ضعف إفراز المخاط والبيكربونات → تآكل بطانة المعدة','بتنشيط بكتيريا الملوية البوابية في المعدة','بتسريع حركة المعدة وتقليل وقت الهضم'],
+ c:1, exp:'COX-1 في المعدة ينتج البروستاغلاندين الذي يُحفز إفراز المخاط الواقي والبيكربونات المعادلة للحمض. NSAIDs تثبط COX-1 فيضعف هذا الحاجز ويتعرض الغشاء المخاطي للهجوم الحمضي.',
+ key:'🔑 COX-1 في المعدة = ينتج واقياً | NSAIDs = تُزيل هذا الواقي → قرحة'},
+
+{src:'lec', cat:'nsaid', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'في أي حالتين يجب تجنب NSAIDs بشكل قاطع؟',
+ o:['الحمل وفقر الدم','فشل الكلى وقرحة المعدة (Peptic Ulcer Disease)','السكري والضغط المرتفع','الربو والسمنة المفرطة'],
+ c:1, exp:'النقيضان المطلقان: (1) فشل الكلى — NSAIDs تقلل تدفق الدم الكلوي وتزيد خطر الفشل الحاد. (2) قرحة المعدة — NSAIDs تُزيل الحماية المخاطية وتُفاقم القرحة وتزيد خطر النزيف.',
+ key:'🚫 Renal failure + Peptic ulcer = موانع مطلقة للـ NSAIDs'},
+
+{src:'lec', cat:'nsaid', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'ما هي المخاوف المحتملة من NSAIDs أثناء العملية عند مريضة تأخذ إيبوبروفين منذ 3 أشهر؟',
+ o:['لا توجد مخاوف لأن تأثير الإيبوبروفين عكوس وانتهى','زيادة طفيفة في النزيف + تراجع محتمل في تروية الكلى عند انخفاض الضغط + تهيج معدي محتمل','فقط خطر ارتفاع الضغط الشرياني','خطر فشل القلب الحاد أثناء التخدير'],
+ c:1, exp:'المخاوف الثلاث الرئيسية: (1) ميل طفيف للنزيف رغم عكوسية التأثير، (2) تراجع محتمل في تروية الكلى عند انخفاض الضغط أثناء التخدير (خاصة أن COX الكلوي يُوسّع الأوعية الكلوية)، (3) تهيج معدي محتمل عند الإجهاد الجراحي.'},
+
+{src:'deduced', cat:'nsaid', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'مريض عنده مرض كلوي مزمن وضغط دمه انخفض أثناء العملية. لماذا يكون خطر NSAIDs على الكلى مضاعفاً في هذه الحالة؟',
+ o:['لأن NSAIDs تزيد ضغط الدم وهذا يُجهد الكلى','لأن COX الكلوي يُنتج البروستاغلاندين الذي يُوسّع الأوعية الكلوية للحفاظ على التروية — NSAIDs تثبطه، وانخفاض الضغط يزيد الحاجة لهذا التوسع → تروية كلوية شبه معدومة','لأن NSAIDs ترسب في الكلى وتُسدّ الكبيبات','لأن الكلى تُسرّع التخلص من NSAIDs فيتراكم في الدم'],
+ c:1, exp:'في الحالة الطبيعية الكلى تحافظ على تروية الكبيبات عبر البروستاغلاندين الذي يُوسّع الشريان الوارد. عند انخفاض الضغط يزداد اعتماد الكلى على هذا الميكانيزم. NSAIDs تقطع هذا الخط الأخير من الدفاع → نقص حاد في التروية الكلوية → فشل كلوي حاد.',
+ ded:'🔍 الاستنتاج: انخفاض الضغط الجراحي + كلى مريضة + NSAIDs = ثلاثية خطيرة جداً'},
+
+{src:'deduced', cat:'nsaid', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'🔶 NSAIDs', catCls:'cl-nsaid',
+ q:'هل يمكن استخدام NSAIDs بعد العملية للمريضة (62 سنة) التي ذُكرت في المحاضرة؟ ما الشروط؟',
+ o:['لا، يجب إيقافها نهائياً بعد أي عملية','نعم، بشرط: وظيفة الكلى طبيعية + تخثر طبيعي + ضمن تسكين متعدد الأنماط + مع مراقبة مستمرة','نعم، يمكن إعطاؤها بحرية تامة دون قيود','نعم، لكن بجرعة مضاعفة لتعويض الانقطاع أثناء الجراحة'],
+ c:1, exp:'المحاضرة ذكرت أن وظيفة الكلى طبيعية (Creatinine 1.0) وتخثر الدم طبيعي — هذان الشرطان يجعلان الاستخدام آمناً. لكن المراقبة ضرورية لأن التدخل الجراحي يغيّر ديناميكا الجسم. تُعطى ضمن خطة تسكين متعددة الأنماط لا كدواء وحيد.',
+ ded:'🔍 القاعدة: قيّم الكلى + التخثر قبل NSAIDs → إذا طبيعي يمكن الاستخدام مع مراقبة'},
+
+/* ─── COX-2 ─── */
+{src:'lab', cat:'cox2', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'🔵 COX-2 انتقائي', catCls:'cl-cox2',
+ q:'ما هي آلية عمل سيليكوكسيب (Celecoxib) التي تميزه عن الإيبوبروفين؟',
+ o:['يثبط COX-1 وCOX-2 بالتساوي لكن بجرعة أقل','يرتبط بمستقبلات ألم مختلفة في الدماغ','يثبط COX-2 فقط بشكل انتقائي → يقلل البروستاغلاندين الالتهابي مع تأثير ضئيل جداً على COX-1','يثبط COX-1 فقط للحماية من الآثار الجانبية'],
+ c:2, exp:'سيليكوكسيب يستهدف COX-2 انتقائياً. COX-2 هو المسؤول عن البروستاغلاندين الالتهابي (يُنشط عند الالتهاب)، بينما COX-1 يُنتج البروستاغلاندين الواقي في المعدة والصفائح. الانتقائية تعني: تسكين ألم + حفظ حماية المعدة والصفائح.',
+ key:'🎯 COX-2 = التهاب | COX-1 = حماية — سيليكوكسيب يستهدف COX-2 فقط'},
+
+{src:'lab', cat:'cox2', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'🔵 COX-2 انتقائي', catCls:'cl-cox2',
+ q:'ما هو الخطر القلبي لـ COX-2 inhibitors وما الآلية الفسيولوجية خلفه؟',
+ o:['يرفع الضغط مباشرة بتضييق الشرايين الكبيرة','يزيد خطر النوبة القلبية والسكتة بسبب اختلال Thromboxane A2 / Prostacyclin لصالح التجلط','يُضعف عضلة القلب عبر تثبيط إنزيمات الميتوكوندريا','يسبب ترسبات كالسيوم في الشرايين التاجية'],
+ c:1, exp:'Prostacyclin (PGI2) يصنعه COX-2 في جدار الأوعية — يُوسّع الأوعية ويمنع التجلط. Thromboxane A2 يصنعه COX-1 في الصفائح — يُضيّق ويُجلّط. COX-2 inhibitors تُثبط Prostacyclin دون تأثير على Thromboxane → اختلال يميل للتجلط.',
+ ded:'🔍 المعادلة: Prostacyclin↓ + Thromboxane طبيعي = ميل للجلطة القلبية والسكتة'},
+
+{src:'lab', cat:'cox2', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'🔵 COX-2 انتقائي', catCls:'cl-cox2',
+ q:'لماذا يُفضَّل سيليكوكسيب لمريضة عندها تاريخ مع تهيج المعدة من NSAIDs التقليدية؟',
+ o:['لأنه يعالج قرحة المعدة الموجودة مسبقاً','لأنه أسرع في تخفيف الألم','لأنه لا يثبط COX-1 بشكل معتد به → يبقى البروستاغلاندين الواقي في المعدة → أقل تهيجاً ومخاطر قرحة','لأنه يُحفّز إفراز المخاط المعدي مباشرة'],
+ c:2, exp:'COX-1 في المعدة ينتج البروستاغلاندين الذي يحمي بطانتها. NSAIDs التقليدية تثبط COX-1 فتُزيل هذه الحماية. سيليكوكسيب COX-2 انتقائي لا يؤثر على COX-1 المعدي بشكل معتد به → حماية المعدة تبقى سليمة.'},
+
+{src:'deduced', cat:'cox2', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'🔵 COX-2 انتقائي', catCls:'cl-cox2',
+ q:'مريض عنده تاريخ مع قرحة المعدة ومرض قلبي. أيهما أنسب: إيبوبروفين أم سيليكوكسيب أم أيٌّ منهما؟',
+ o:['إيبوبروفين لأنه أقوى','سيليكوكسيب لأن معدته محمية','كلاهما غير مناسب — سيليكوكسيب يزيد خطر القلب، وإيبوبروفين يُفاقم القرحة. الباراسيتامول قد يكون الخيار الأأمن.','إيبوبروفين مع حماية المعدة بالأوميبرازول'],
+ c:2, exp:'هذا سؤال استنتاجي مهم: سيليكوكسيب يحمي المعدة لكنه يزيد خطر القلب — غير مناسب لمريض قلبي. إيبوبروفين يُفاقم القرحة — غير مناسب لمريض قرحة. في هذه الحالة المعقدة، الباراسيتامول (بحدوده الآمنة) هو الخيار الأأمن أو يُقيَّم كل حالة بحالتها.',
+ ded:'🔍 الاستنتاج: كل NSAID له ثمن — يجب دائماً موازنة فوائد ومخاطر كل دواء بناءً على ملف المريض الكامل'},
+
+/* ─── COMPARISON ─── */
+{src:'lab', cat:'comp', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'⚖️ مقارنة', catCls:'cl-comp',
+ q:'ما الفرق الجوهري بين الأسبرين والإيبوبروفين في تأثيرهما على الصفائح الدموية؟',
+ o:['الأسبرين عكوس (Reversible) والإيبوبروفين لارجعي (Irreversible)','كلاهما لارجعي لكن الأسبرين أقوى تأثيراً','الأسبرين لارجعي (7-10 أيام) لأن الصفائح بلا نواة | الإيبوبروفين عكوس (ينتهي مع الدواء)','كلاهما عكوس لكن الأسبرين يستغرق وقتاً أطول للتعافي'],
+ c:2, exp:'الأسبرين يُربط COX-1 بشكل كيميائي لارجعي (أسيتيل). الصفائح بلا نواة لا تستطيع تصنيع إنزيم جديد. لذا يبقى التأثير 7-10 أيام حتى ينشأ جيل جديد من الصفائح. الإيبوبروفين يرتبط بشكل عكوس، وعند خروجه من البلازما يعود COX-1 للعمل.',
+ key:'🩸 أسبرين قبل الجراحة: توقف 7-10 أيام | إيبوبروفين: توقف يوم واحد كافٍ غالباً'},
+
+{src:'deduced', cat:'comp', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'⚖️ مقارنة', catCls:'cl-comp',
+ q:'قارن بين الباراسيتامول والإيبوبروفين من حيث: موقع العمل، تأثير المعدة، تأثير الصفائح',
+ o:['كلاهما نفس الموقع والتأثيرات الجانبية','باراسيتامول: مركزي، معدة آمنة، لا يؤثر على الصفائح | إيبوبروفين: محيطي+مركزي، يُضر المعدة، يُثبط الصفائح مؤقتاً','إيبوبروفين مركزي والباراسيتامول محيطي','باراسيتامول يؤثر على الصفائح بشكل أقوى من الإيبوبروفين'],
+ c:1, exp:'الباراسيتامول: يعمل مركزياً في الدماغ، تأثير ضئيل جداً على COX-1 المعدي → معدة آمنة، لا يثبط الصفائح. الإيبوبروفين: يعمل محيطياً ومركزياً، يثبط COX-1 في المعدة → خطر قرحة، يثبط COX-1 في الصفائح مؤقتاً → تقليل تجمعها.',
+ ded:'🔍 هذه المقارنة تفسر لماذا الباراسيتامول أكثر أماناً في الجراحة من حيث النزيف'},
+
+{src:'deduced', cat:'comp', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'⚖️ مقارنة', catCls:'cl-comp',
+ q:'ما مفهوم التسكين متعدد الأنماط (Multimodal Analgesia) وما فائدته؟',
+ o:['إعطاء جرعات كبيرة من دواء واحد للتأثير القوي','دمج أدوية بآليات مختلفة لتحسين التسكين وتقليل جرعة كل دواء وبالتالي تقليل أعراضه الجانبية','إعطاء المريض ثلاثة أدوية مسكنة معاً بغض النظر عن آلياتها','تقنية لإعطاء الأدوية عبر مسارات متعددة: فموي + وريدي + موضعي'],
+ c:1, exp:'Multimodal Analgesia يعتمد على مبدأ أن دمج أدوية بآليات مختلفة يعطي تأثيراً تسكينياً أقوى بجرعات أقل من كل دواء. مثلاً: الباراسيتامول (مركزي-COX) + NSAID (محيطي-COX) + أفيون (مستقبلات أفيونية) = تسكين ممتاز بجرعات أقل وآثار جانبية أقل.',
+ ded:'🔍 هذا سبب إعطاء الباراسيتامول مع الفنتانيل في المحاضرة — هما يعملان بآليات مختلفة'},
+
+{src:'deduced', cat:'comp', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'⚖️ مقارنة', catCls:'cl-comp',
+ q:'لماذا الباراسيتامول لا يُصنَّف ضمن NSAIDs رغم أنه يثبط COX؟',
+ o:['لأنه يُصنَّف كأفيوني خفيف','لأنه يعمل مركزياً وليس محيطياً مثل NSAIDs، ولا يملك تأثيراً مضاداً للالتهاب معتداً به في الأنسجة المحيطية','لأنه يثبط نوعاً مختلفاً من COX لا علاقة له بـ COX-1 وCOX-2','لأنه يُشبه الأفيونات في بنيته الكيميائية'],
+ c:1, exp:'الفرق الجوهري: NSAIDs تثبط COX محيطياً في الأنسجة بشكل قوي → مضاد للالتهاب + تأثير على المعدة والصفائح والكلى. الباراسيتامول تثبيطه مركزي رئيسياً → مسكن وخافض للحرارة لكن ضعيف جداً كمضاد التهاب. لذا هو Non-opioid analgesic لكن ليس NSAID.',
+ ded:'🔍 في المحاضرة صُنِّف تحت "Non-Opioid Analgesics" وليس NSAIDs — هذا الفرق مهم للامتحان'},
+
+/* ─── CLINICAL ─── */
+{src:'lec', cat:'clin', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'🏥 سريري', catCls:'cl-clin',
+ q:'مريض 45 سنة يخضع لاستئصال المرارة. لماذا أُعطي الباراسيتامول وليس NSAID أثناء العملية؟',
+ o:['لأن الباراسيتامول أرخص وأسهل في الإعطاء','لأن NSAIDs تسبب تفاعلات مع البروبوفول المستخدم للتخدير','لأن الباراسيتامول لا يثبط الصفائح ولا يؤثر على الكلى → أآمن أثناء الجراحة، كما أنه يبدأ مفعوله بسرعة عند الإعطاء وريدياً','لأن NSAIDs لا تُعطى إطلاقاً بشكل وريدي'],
+ c:2, exp:'خلال العملية: الباراسيتامول آمن لأنه لا يثبط الصفائح (لا نزيف)، لا يؤثر على الكلى (مهم عند انخفاض الضغط)، لا يؤثر على المعدة. إضافة لسرعة مفعوله عند الإعطاء الوريدي. كل هذه المزايا تجعله الخيار الأول أثناء الجراحة.',
+ ded:'🔍 الاستنتاج: الجراحة = حالة خاصة تستدعي دواءً آمناً على الصفائح + الكلى + المعدة → الباراسيتامول أفضل'},
+
+{src:'lab', cat:'clin', srcLbl:'📋 Lab 5 Part 2', srcCls:'st-lab', catLbl:'🏥 سريري', catCls:'cl-clin',
+ q:'في حالة التسمم بالباراسيتامول، ما الذي يحدد شدة تلف الكبد؟',
+ o:['كمية الدواء فقط بغض النظر عن أي عوامل أخرى','كمية الدواء + مخزون الغلوتاثيون المتاح + وظيفة الكبد الأساسية + العوامل المؤهبة كالكحول وسوء التغذية','نوع الباراسيتامول (فموي أم وريدي) فقط','سرعة الإعطاء فحسب'],
+ c:1, exp:'شدة التلف الكبدي تتحدد بالتوازن بين: (1) كمية NAPQI المتكوّنة (تزيد بزيادة الجرعة والكحول والأدوية المحفزة للكبد)، (2) مخزون الغلوتاثيون المتاح لتحييد NAPQI (يقل عند الكحول وسوء التغذية وأمراض الكبد). أي شيء يزيد NAPQI أو يقل الغلوتاثيون = خطر أعلى.',
+ ded:'🔍 هذا يفسر لماذا مدمن الكحول أكثر عرضة للتسمم حتى بجرعات طبيعية — ناضب غلوتاثيون + محفز إنزيمي'},
+
+{src:'deduced', cat:'clin', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'🏥 سريري', catCls:'cl-clin',
+ q:'مريضة عمرها 62 سنة مع سكري وضغط تأخذ Metformin وAmlodipine وإيبوبروفين منذ 3 أشهر. ما أهم سؤال يسأله الطبيب قبل إعطائها NSAID بعد العملية؟',
+ o:['هل تاريخها العائلي فيه أمراض قلبية؟','هل ترضع طبيعياً؟','ما وظيفة كليتيها الآن؟ (قياس الكرياتينين والفلترة الكبيبية)','هل تعاني من حساسية من أي دواء؟'],
+ c:2, exp:'الكلى هي المحور الأساسي. الكرياتينين في المحاضرة كان 1.0 mg/dL (طبيعي) — هذا ما سمح باستخدام NSAID. لو كان مرتفعاً لوجب الامتناع. السكري + الضغط المرتفع + العمر = عوامل خطر للاعتلال الكلوي، لذا الكلى هي أولوية التقييم.',
+ ded:'🔍 القاعدة الذهبية: قبل أي NSAID → قيّم الكلى أولاً'},
+
+{src:'deduced', cat:'clin', srcLbl:'🔍 استنتاج', srcCls:'st-deduced', catLbl:'🏥 سريري', catCls:'cl-clin',
+ q:'مريضة مجدولة لاستبدال ركبة عندها تهيج معدي وضغط مرتفع. ما هو أفضل نظام تسكين لها بعد العملية؟',
+ o:['إيبوبروفين 400 mg ثلاث مرات يومياً فقط','مورفين فقط لأنه الأقوى','باراسيتامول IV + سيليكوكسيب (بحذر من القلب) + تقليل الأفيونات قدر الإمكان — تسكين متعدد الأنماط','لا داعي للمسكنات لأن الألم طبيعي بعد العملية'],
+ c:2, exp:'استبدال الركبة = ألم شديد يحتاج تسكيناً قوياً. المريضة عندها: تهيج معدي → NSAIDs التقليدية ممنوعة، ضغط مرتفع → COX-2 inhibitors بحذر لخطر القلب. الحل: باراسيتامول (آمن للمعدة والصفائح) + سيليكوكسيب (أقل تهيجاً للمعدة مع مراقبة القلب) + أفيون بجرعة منخفضة عند الحاجة.',
+ ded:'🔍 هذه نفس حالة المحاضرة — الجمع بين أدوية متعددة الأنماط هو الحل الأمثل'},
+
+/* ─── VITAL / LAB ─── */
+{src:'lec', cat:'vital', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'📊 قيم سريرية', catCls:'cl-vital',
+ q:'ما هي القيم الطبيعية للعلامات الحيوية التي ذكرتها المحاضرة؟',
+ o:[
+   'BP: 100/60 | HR: 50-60 | SpO₂: >90% | RR: 8-12',
+   'BP: 120-140/80-90 | HR: 60-100 | SpO₂: 95-100% | RR: 12-20/دقيقة',
+   'BP: 150/100 | HR: 100-120 | SpO₂: 85-95% | RR: 20-30',
+   'BP: 90/60 | HR: 40-60 | SpO₂: >99% | RR: 16-18'
+ ],
+ c:1, exp:'القيم الطبيعية التي شرحتها المحاضرة: ضغط الدم 120-140/80-90 (المقبول حتى 140/90)، نبض 60-100 نبضة/دقيقة، تشبع الأكسجين 95-100% (أقل من 90 = خطر)، معدل التنفس 12-20 نفس/دقيقة.',
+ key:'📊 هذه القيم الطبيعية مهمة جداً للقراءة الصحيحة للحالات السريرية في الامتحان'},
+
+{src:'lec', cat:'vital', srcLbl:'📖 المحاضرة 4', srcCls:'st-lec', catLbl:'📊 قيم سريرية', catCls:'cl-vital',
+ q:'ما علاقة مستوى الكرياتينين في الدم بوظيفة الكلى؟ وما القيم الطبيعية؟',
+ o:[
+   'الكرياتينين لا علاقة له بالكلى، يقيس وظيفة الكبد',
+   'الكرياتينين مادة ناتجة من العضلات تُطرح بالكلى. طبيعي: نساء 0.6-1.1 / رجال 0.7-1.3 mg/dL. ارتفاعه = الكلى لا تُطرحه = خلل كلوي',
+   'كلما ارتفع الكرياتينين كلما كانت الكلى أفضل',
+   'الكرياتينين الطبيعي يجب أن يكون صفراً دائماً'
+ ],
+ c:1, exp:'الكرياتينين ناتج من استقلاب الكرياتين في العضلات — الجسم ينتجه بمعدل ثابت. الكلى السليمة تُفلتره وتطرحه في البول. إذا ضعفت الكلى → يتراكم في الدم → يرتفع. لذا ارتفاعه = مؤشر على ضعف وظيفة الكلى.',
+ ded:'🔍 في المحاضرة: Creatinine 1.0 mg/dL = طبيعي = كلى سليمة = أمان نسبي لإعطاء NSAIDs'}
+
+];
+
+/* ─── STATE ─── */
+let cur=0, score=0, corr=0, wrong=0, answered=false;
+const catSt  = {para:{t:0,c:0},nsaid:{t:0,c:0},cox2:{t:0,c:0},comp:{t:0,c:0},clin:{t:0,c:0},vital:{t:0,c:0}};
+const srcSt  = {lab:{t:0,c:0},lec:{t:0,c:0},deduced:{t:0,c:0}};
+QS.forEach(q=>{ catSt[q.cat].t++; srcSt[q.src].t++; });
+
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function startQuiz(){ show('sQuiz'); render(); }
+function goHome(){ show('sWelcome'); }
+
+function render(){
+  const q = QS[cur]; answered=false;
+  const pct=(cur/QS.length)*100;
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('qCtr').textContent=`السؤال ${cur+1} من ${QS.length}`;
+  document.getElementById('sLbl').textContent=`نقاط: ${score}`;
+  document.getElementById('sBadge').textContent=`${score}/280`;
+
+  // Tags
+  const st=document.getElementById('srcTag');
+  st.textContent=q.srcLbl; st.className='source-tag '+q.srcCls;
+  const cl=document.getElementById('catLbl');
+  cl.textContent=q.catLbl; cl.className='cat-label '+q.catCls;
+
+  document.getElementById('qNum').textContent=`السؤال ${cur+1}`;
+  document.getElementById('qTxt').textContent=q.q;
+
+  // Options
+  const grid=document.getElementById('optsGrid'); grid.innerHTML='';
+  const lets=['أ','ب','ج','د'];
+  q.o.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-txt">${o}</span><span class="opt-letter">${lets[i]}</span>`;
+    btn.onclick=()=>pick(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('expBox').classList.remove('show');
+  document.getElementById('dedNote').innerHTML='';
+  document.getElementById('keyNote').innerHTML='';
+  const nb=document.getElementById('btnNext'); nb.classList.remove('show');
+
+  const card=document.getElementById('qCard');
+  card.style.animation='none';
+  requestAnimationFrame(()=>{ card.style.animation='fadeUp 0.36s ease'; });
+}
+
+function pick(i){
+  if(answered) return; answered=true;
+  const q=QS[cur];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+
+  if(i===q.c){
+    btns[i].classList.add('correct'); score+=10; corr++;
+    catSt[q.cat].c++; srcSt[q.src].c++;
+  } else {
+    btns[i].classList.add('wrong'); wrong++;
+    btns[q.c].classList.add('reveal');
+  }
+
+  document.getElementById('sLbl').textContent=`نقاط: ${score}`;
+  document.getElementById('sBadge').textContent=`${score}/280`;
+  document.getElementById('expTxt').textContent=q.exp;
+
+  if(q.ded) document.getElementById('dedNote').innerHTML=`<div class="deduced-note">🔍 ${q.ded}</div>`;
+  if(q.key) document.getElementById('keyNote').innerHTML=`<div class="key-note">📌 ${q.key}</div>`;
+
+  document.getElementById('expBox').classList.add('show');
+  const nb=document.getElementById('btnNext');
+  nb.textContent = cur<QS.length-1 ? 'السؤال التالي ←' : '🏁 عرض النتيجة';
+  nb.classList.add('show');
+}
+
+function nextQ(){ cur++; if(cur>=QS.length) showResult(); else render(); }
+
+function showResult(){
+  show('sResult');
+  const pct=Math.round((score/280)*100);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rC').textContent=corr;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=pct+'%';
+
+  // Source stats
+  document.getElementById('srcLab').textContent=`${srcSt.lab.c}/${srcSt.lab.t}`;
+  document.getElementById('srcLec').textContent=`${srcSt.lec.c}/${srcSt.lec.t}`;
+  document.getElementById('srcDed').textContent=`${srcSt.deduced.c}/${srcSt.deduced.t}`;
+
+  let emoji,grade,gs,msg,sub;
+  if(pct>=90){emoji='🏆';grade='ممتاز A+';gs='background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.3)';msg='استثنائي! جاهزة تماماً للكوز';sub='استمري بهذا المستوى، المحاضرة في يدك!';}
+  else if(pct>=80){emoji='🎯';grade='جيد جداً A';gs='background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.3)';msg='ممتازة! قريبة جداً من الكمال';sub='راجعي نقاط الضعف وستبلغين المئة.';}
+  else if(pct>=70){emoji='📚';grade='جيد B';gs='background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,146,60,.3)';msg='جيد! تحتاجين مزيداً من المراجعة';sub='ركزي على الاستنتاجات والفروق بين الأدوية.';}
+  else if(pct>=60){emoji='💪';grade='مقبول C';gs='background:rgba(251,146,60,.15);color:#fb923c;border:1px solid rgba(251,146,60,.3)';msg='راجعي التفسيرات وأعيدي المحاولة';sub='انتبهي لآليات عمل كل دواء وحالاته السريرية.';}
+  else{emoji='📖';grade='يحتاج مراجعة D';gs='background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.3)';msg='لا تستسلمي! اقرئي الشرح أولاً';sub='اقرئي شرح كل سؤال بعناية ثم أعيدي الاختبار.';}
+
+  document.getElementById('rEmoji').textContent=emoji;
+  const rg=document.getElementById('rGrade');
+  rg.textContent=grade; rg.style.cssText=gs;
+  document.getElementById('rMsg').textContent=msg;
+  document.getElementById('rSub').textContent=sub;
+
+  // Category breakdown
+  const catInfo={
+    para:{n:'💊 الباراسيتامول',clr:'#38bdf8'},
+    nsaid:{n:'🔶 NSAIDs',clr:'#fbbf24'},
+    cox2:{n:'🔵 COX-2',clr:'#a78bfa'},
+    comp:{n:'⚖️ مقارنة',clr:'#34d399'},
+    clin:{n:'🏥 سريري',clr:'#fb923c'},
+    vital:{n:'📊 قيم سريرية',clr:'#f472b6'}
+  };
+  let html='<div class="bd-title">📊 أداؤكِ حسب المحور</div>';
+  Object.keys(catInfo).forEach(k=>{
+    const s=catSt[k], ci=catInfo[k];
+    const p=s.t>0?Math.round((s.c/s.t)*100):0;
+    html+=`<div class="bd-row">
+      <div class="bd-name">${ci.n}</div>
+      <div class="bd-track"><div class="bd-fill" style="width:${p}%;background:${ci.clr}"></div></div>
+      <div class="bd-num">${s.c}/${s.t}</div>
+    </div>`;
+  });
+  document.getElementById('catBreak').innerHTML=html;
+}
+
+function restart(){
+  cur=0; score=0; corr=0; wrong=0;
+  Object.keys(catSt).forEach(k=>catSt[k].c=0);
+  Object.keys(srcSt).forEach(k=>srcSt[k].c=0);
+  show('sQuiz'); render();
+}
+</script>
+</body>
+</html>
